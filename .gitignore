@@ -1,8 +1,9 @@
-﻿.env
+.env
 rag.env
 venv/
 chroma_db/
 data/
+data_later/
 __pycache__/
 *.pdf
 .vscode/

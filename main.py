@@ -1,5 +1,6 @@
 import os
 import secrets
+import time
 from dotenv import load_dotenv
 load_dotenv(".env", override=True)
 load_dotenv("rag.env", override=True)
@@ -152,10 +153,19 @@ def make_chunks(text, size=80, overlap=20):
 
 def embed(texts):
     vectors = []
-    for i in range(0, len(texts), 50):
-        result = llm.models.embed_content(
-            model=EMBED_MODEL, contents=texts[i:i + 50])
-        vectors += [list(e.values) for e in result.embeddings]
+    for i in range(0, len(texts), 25):
+        batch = texts[i:i + 25]
+        for attempt in range(5):
+            try:
+                result = llm.models.embed_content(model=EMBED_MODEL, contents=batch)
+                vectors += [list(e.values) for e in result.embeddings]
+                break
+            except Exception as e:
+                if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                    if attempt < 4:
+                        time.sleep(20 * (attempt + 1))
+                        continue
+                raise
     return vectors
 
 
@@ -165,9 +175,13 @@ def retrieve(query, top_k=3):
             "SELECT source, page, content, embedding FROM agent_chunks").fetchall()
     if not rows:
         return []
-    q = np.array(embed([query])[0])
-    m = np.array([r[3] for r in rows])
-    scores = m @ q / (np.linalg.norm(m, axis=1) * np.linalg.norm(q))
+    q = np.array(embed([query])[0], dtype=np.float32)
+    q_norm = np.linalg.norm(q)
+    if q_norm == 0:
+        return []
+    m = np.array([r[3] for r in rows], dtype=np.float32)
+    norms = np.linalg.norm(m, axis=1) * q_norm
+    scores = np.where(norms > 0, (m @ q) / norms, 0.0)
     return [rows[i] for i in np.argsort(scores)[::-1][:top_k]]
 
 

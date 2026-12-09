@@ -1,0 +1,44 @@
+PM-USP CSSS RAG Agent - 15 Test Questions
+==========================================
+
+--- Direct & Process Questions (Should answer with Source + Page) ---
+
+1. Who is eligible for PM-USP CSSS?
+2. What is the family income limit for this scholarship?
+3. What documents are needed to apply?
+4. How many fresh scholarships are awarded per year?
+5. What percentage of scholarships is earmarked for girls?
+6. In what ratio are scholarships distributed among Humanities, Science, and Commerce streams?
+7. Are diploma or correspondence/distance education students eligible?
+8. What is the scholarship amount per annum for graduation and post-graduation?
+9. How much scholarship does a B.Tech / B.E. student get and for how many years?
+10. What are the marks and attendance requirements for scholarship renewal?
+11. What documents are required to create an OTR (One-Time Registration) number?
+12. How can a student check their scholarship payment status?
+
+--- Out-of-Scope / Hallucination Check (Should reply "I don't know") ---
+
+13. What is Daksh's favourite food?
+14. Does PM-USP CSSS provide separate hostel fee reimbursement?
+15. What is the last date to apply for PM-USP CSSS in 2027?
+
+
+====================================================================
+Expected Answers (for Sahi / Galat checking)
+====================================================================
+
+1. Above 80th percentile in Class XII, 1st year regular degree, income <= Rs. 4.5 lakh/year, no other scholarship (Guidelines p1-2, FAQ p1,3)
+2. Up to Rs. 4.5 lakh per annum (Guidelines p2, FAQ p1)
+3. OTR: Active mobile, Aadhaar/Enrollment ID, Aadhaar-linked mobile; Fresh upload: 12th marksheet, Income cert, Caste/Disability cert; Renewal: Previous year marksheet (FAQ p3,6)
+4. Maximum 82,000 fresh scholarships per annum (Guidelines p1)
+5. 50% earmarked for girls (Guidelines p1)
+6. Ratio of 3:3:1 (Humanities : Science : Commerce) (Guidelines p1)
+7. No, diploma and correspondence/distance mode students are not eligible (Guidelines p2)
+8. Rs. 12,000/year for first 3 years at Graduation; Rs. 20,000/year at Post-Graduation and 4th/5th year of 5-year/integrated/technical courses (Guidelines p3, FAQ p2)
+9. 4 years total: Rs. 12,000/year for first 3 years and Rs. 20,000 in the 4th year (FAQ p2)
+10. At least 50% marks in Annual Examination and at least 75% attendance (Guidelines p2)
+11. Active mobile number, Aadhaar number (or Aadhaar Enrollment ID), mobile number linked with Aadhaar (FAQ p3)
+12. Through "Know Your Payment" on the PFMS portal (pfms.nic.in) using Aadhaar number, bank account number, or NSP Application ID (Guidelines p4)
+13. "I don't know"
+14. "I don't know" (no hostel fee reimbursement is mentioned in the documents)
+15. "I don't know" (2027 deadline is not in the documents; FAQ p5 only mentions portal live from 2 June, 2025)

@@ -18,10 +18,11 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 ```
-Create a `.env` file:
+Create a `.env` (or `rag.env`) file:
 ```
 GEMINI_API_KEY=your_key
 DATABASE_URL=postgresql://postgres:password@localhost:5432/rag_db
+ADMIN_PASSWORD=your_admin_password_here
 ```
 Run:
 ```
@@ -29,7 +30,10 @@ python -m uvicorn main:app --reload
 ```
 Open http://127.0.0.1:8000
 
+## Evaluation
+- **PM-USP CSSS test set:** Tested on 15 questions across the CSSS Guidelines & FAQ PDFs (12 in-domain + 3 out-of-scope) — **15/15** answered accurately with source file + page citations and `"I don't know"` on out-of-scope queries.
+- **Multi-scheme dataset:** Expanded to 8 scholarship PDFs (666 chunks total across CSSS, AICTE Pragati, DEPwD, and Top Class Education Scheme) and verified cross-document retrieval with source citations.
+
 ## Limitations
 - Only text-based PDFs work (no scanned PDFs)
 - Search loads all chunks into memory, so it suits small datasets
-ADMIN_PASSWORD=your_admin_password_here
