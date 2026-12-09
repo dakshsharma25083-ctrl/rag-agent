@@ -32,3 +32,4 @@ Open http://127.0.0.1:8000
 ## Limitations
 - Only text-based PDFs work (no scanned PDFs)
 - Search loads all chunks into memory, so it suits small datasets
+ADMIN_PASSWORD=your_admin_password_here

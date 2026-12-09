@@ -1,11 +1,12 @@
 import os
+import secrets
 from dotenv import load_dotenv
 load_dotenv(".env", override=True)
 load_dotenv("rag.env", override=True)
 
 import numpy as np
 import psycopg
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, Header, HTTPException
 from fastapi.responses import HTMLResponse
 from pypdf import PdfReader
 from google import genai
@@ -13,6 +14,7 @@ from google.genai import types
 
 DATABASE_URL = os.environ.get(
     "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/rag_db")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 EMBED_MODEL = "gemini-embedding-001"
 MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash",
           "gemini-3.7-flash", "gemini-3.6-flash"]
@@ -45,7 +47,7 @@ CHAT_PAGE = """<!DOCTYPE html>
   body { font-family: system-ui, sans-serif; max-width: 700px; margin: 0 auto;
          padding: 16px; background: #f5f5f7; color: #1d1d1f; }
   h1 { font-size: 20px; }
-  #chat { height: 60vh; overflow-y: auto; background: #fff; border-radius: 12px;
+  #chat { height: 55vh; overflow-y: auto; background: #fff; border-radius: 12px;
           padding: 12px; border: 1px solid #ddd; }
   .msg { margin: 8px 0; padding: 10px 12px; border-radius: 10px; max-width: 85%;
          white-space: pre-wrap; }
@@ -53,11 +55,13 @@ CHAT_PAGE = """<!DOCTYPE html>
   .bot { background: #eee; }
   .src { font-size: 12px; color: #666; margin-top: 6px; }
   .row { display: flex; gap: 8px; margin-top: 12px; }
-  input[type=text] { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
+  input[type=text], input[type=password] { flex: 1; padding: 10px;
+         border-radius: 8px; border: 1px solid #ccc; }
   button { padding: 10px 16px; border: 0; border-radius: 8px; background: #0a66ff;
            color: #fff; cursor: pointer; }
   button:disabled { opacity: .5; }
-  #up { margin-top: 12px; font-size: 14px; }
+  details { margin-top: 16px; font-size: 14px; }
+  details .row { flex-wrap: wrap; align-items: center; }
 </style>
 </head>
 <body>
@@ -67,10 +71,15 @@ CHAT_PAGE = """<!DOCTYPE html>
   <input id="q" type="text" placeholder="Ask a question...">
   <button id="send">Send</button>
 </div>
-<div id="up">
-  Upload PDF: <input id="file" type="file" accept=".pdf">
-  <button id="upbtn">Upload</button> <span id="upstatus"></span>
-</div>
+<details>
+  <summary>Admin: upload a PDF</summary>
+  <div class="row">
+    <input id="pw" type="password" placeholder="Admin password">
+    <input id="file" type="file" accept=".pdf">
+    <button id="upbtn">Upload</button>
+  </div>
+  <div id="upstatus"></div>
+</details>
 <script>
 const chat = document.getElementById("chat");
 const q = document.getElementById("q");
@@ -121,7 +130,11 @@ document.getElementById("upbtn").onclick = async () => {
   st.textContent = "Uploading...";
   const fd = new FormData();
   fd.append("file", f);
-  const r = await fetch("/upload", { method: "POST", body: fd });
+  const r = await fetch("/upload", {
+    method: "POST",
+    headers: { "X-Admin-Key": document.getElementById("pw").value },
+    body: fd,
+  });
   const data = await r.json();
   st.textContent = r.ok ? "Done: " + data.chunks + " chunks"
                         : "Error: " + JSON.stringify(data.detail);
@@ -164,9 +177,15 @@ def home():
 
 
 @app.post("/upload")
-def upload_pdf(file: UploadFile = File(...)):
+def upload_pdf(file: UploadFile = File(...),
+               x_admin_key: str = Header(default="")):
+    if not ADMIN_PASSWORD:
+        raise HTTPException(503, "Uploads are disabled: ADMIN_PASSWORD is not set")
+    if not secrets.compare_digest(x_admin_key.encode(), ADMIN_PASSWORD.encode()):
+        raise HTTPException(401, "Wrong admin password")
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(400, "Please upload a PDF file")
+
     items = [(page_no, chunk)
              for page_no, page in enumerate(PdfReader(file.file).pages, 1)
              for chunk in make_chunks(page.extract_text() or "")]
@@ -184,16 +203,6 @@ def upload_pdf(file: UploadFile = File(...)):
             "VALUES (%s, %s, %s, %s)",
             [(file.filename, p, c, v) for (p, c), v in zip(items, vectors)])
     return {"filename": file.filename, "chunks": len(items)}
-
-
-@app.get("/search")
-def search(question: str):
-    try:
-        rows = retrieve(question, top_k=3)
-    except Exception as e:
-        raise HTTPException(502, str(e)[:200])
-    return {"matches": [{"source": s, "page": p, "content": c}
-                        for s, p, c, _ in rows]}
 
 
 @app.get("/ask")
