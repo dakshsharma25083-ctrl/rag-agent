@@ -1,0 +1,8 @@
+﻿.env
+rag.env
+venv/
+chroma_db/
+data/
+__pycache__/
+*.pdf
+.vscode/
